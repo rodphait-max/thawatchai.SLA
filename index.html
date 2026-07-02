@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Logistics Delivery Coverage</title>
+<style>
+body {font-family: Arial, sans-serif;background:#eef2f5;text-align:center;padding:40px;}
+.card {background:#fff;padding:40px;border-radius:12px;max-width:1000px;margin:auto;box-shadow:0 4px 10px rgba(0,0,0,0.1);}
+h1 {color:#1e8449;}
+.sub {color:#666;margin-bottom:20px;}
+input {width:60%;padding:12px;border-radius:8px;border:1px solid #ccc;font-size:16px;}
+button {background:#1e8449;color:white;padding:12px 25px;margin-top:15px;border:none;border-radius:8px;font-size:16px;cursor:pointer;}
+button:hover {background:#196f3d;}
+table {width:100%;border-collapse:collapse;margin-top:25px;}
+th {background:#e9ecef;padding:10px;border:1px solid #ddd;}
+td {padding:10px;border:1px solid #ddd;}
+tr:nth-child(even) {background:#f8f9fa;}
+.badge {padding:5px 10px;border-radius:12px;color:white;font-size:13px;font-weight:bold;}
+.green {background-color:#28a745;}
+.red {background-color:#dc3545;}
+.no-data {margin-top:20px;color:red;}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>🚚 Logistics Delivery Coverage</h1>
+<div class="sub">ตรวจสอบพื้นที่จัดส่ง (จังหวัด / รหัสไปรษณีย์)</div>
+<input type="text" id="searchInput" placeholder="เช่น กรุงเทพ, เชียงใหม่ หรือ 60140">
+<br>
+<button onclick="searchData()">🔍 ค้นหาพื้นที่</button>
+<div id="tableContainer"></div>
+</div>
+<script>
+let allData = [];
+function loadData(){
+ google.script.run.withSuccessHandler(function(data){allData=data;}).getSheetData();
+}
+function createBadge(value){
+ if(value === 'D+1') return `<span class="badge green">${value}</span>`;
+ return `<span class="badge red">${value}</span>`;
+}
+function searchData(){
+ let keyword=document.getElementById('searchInput').value.toLowerCase();
+ let filtered=allData.filter((row,index)=>{
+   if(index===0) return false;
+   return row.some(cell=>cell && cell.toString().toLowerCase().includes(keyword));
+ });
+ let html='';
+ if(filtered.length===0){
+   html="<div class='no-data'>❌ ไม่พบข้อมูล</div>";
+ }else{
+   html=`<table><thead><tr><th>Province (TH)</th><th>Zip</th><th>Sub District</th><th>District</th><th>Province (EN)</th><th>Network</th><th>DHL</th><th>SCG</th></tr></thead><tbody>`;
+   filtered.forEach(row=>{
+     html += `<tr><td>${row[5]}</td><td>${row[0]}</td><td>${row[1]}</td><td>${row[3]}</td><td>${row[4]}</td><td>UPC</td><td>${createBadge(row[6])}</td><td>${createBadge(row[7])}</td></tr>`;
+   });
+   html += '</tbody></table>';
+ }
+ document.getElementById('tableContainer').innerHTML=html;
+}
+window.onload=loadData;
+</script>
+</body>
+</html>
